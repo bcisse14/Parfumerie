@@ -1,0 +1,40 @@
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Infrastructure/Persistence/Doctrine/Entity/'
+            - '../src/UI/Http/Controller/'
+            - '../src/Kernel.php'
+
+    App\UI\Http\Controller\:
+        resource: '../src/UI/Http/Controller/'
+        tags: ['controller.service_arguments']
+
+    App\Application\Port\IdGenerator:
+        class: App\Infrastructure\Id\RamseyUuidGenerator
+
+    App\Application\Port\PasswordHasher:
+        class: App\Infrastructure\Security\SymfonyPasswordHasher
+
+    App\Domain\Auth\User\UserRepository:
+        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository
+
+    App\Domain\Catalog\Perfume\PerfumeRepository:
+        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrinePerfumeRepository
+
+    App\Domain\Catalog\Category\CategoryRepository:
+        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrineCategoryRepository
+
+    App\Domain\Checkout\Shipping\ShippingSettingsRepository:
+        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrineShippingSettingsRepository
