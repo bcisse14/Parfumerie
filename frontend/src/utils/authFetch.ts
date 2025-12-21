@@ -43,7 +43,7 @@ export async function authFetch(url: string, options: FetchOptions = {}): Promis
         isRedirecting = true
         authStore.clear()
         alert('Votre session a expiré. Veuillez vous reconnecter.')
-        window.location.href = '/admin/login'
+        window.location.href = '/login'
       }
     }
   }

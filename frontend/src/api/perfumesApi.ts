@@ -11,6 +11,9 @@ export type Perfume = {
   brand: string
   description: string | null
   priceCents: number
+  salePriceCents?: number | null
+  discountPercent?: number | null
+  effectivePriceCents?: number
   stockQuantity: number
   imageUrls: string[]
   scentFamily: string | null
@@ -18,6 +21,8 @@ export type Perfume = {
   topNotes: PerfumeNote[]
   heartNotes: PerfumeNote[]
   baseNotes: PerfumeNote[]
+  teneur: number | null
+  isOnSale: boolean
 }
 
 export type PerfumeFilters = {
@@ -27,6 +32,7 @@ export type PerfumeFilters = {
   minPrice?: number
   maxPrice?: number
   notes?: string[]
+  isOnSale?: boolean
 }
 
 export type ListPerfumesInput = {
@@ -49,6 +55,9 @@ export type CreatePerfumeInput = {
   topNotes?: PerfumeNote[]
   heartNotes?: PerfumeNote[]
   baseNotes?: PerfumeNote[]
+  teneur?: number | null
+  salePriceCents?: number | null
+  discountPercent?: number | null
 }
 
 async function readErrorMessage(response: Response): Promise<string> {
@@ -82,13 +91,18 @@ function isPerfume(value: unknown): value is Perfume {
     typeof v.brand === 'string' &&
     (typeof v.description === 'string' || v.description === null) &&
     typeof v.priceCents === 'number' &&
+    (typeof v.salePriceCents === 'number' || v.salePriceCents === null || v.salePriceCents === undefined) &&
+    (typeof v.discountPercent === 'number' || v.discountPercent === null || v.discountPercent === undefined) &&
+    (typeof v.effectivePriceCents === 'number' || v.effectivePriceCents === undefined) &&
     typeof v.stockQuantity === 'number' &&
     Array.isArray(v.imageUrls) &&
     (typeof v.scentFamily === 'string' || v.scentFamily === null) &&
     (typeof v.gender === 'string' || v.gender === null) &&
     Array.isArray(v.topNotes) &&
     Array.isArray(v.heartNotes) &&
-    Array.isArray(v.baseNotes)
+    Array.isArray(v.baseNotes) &&
+    (typeof v.teneur === 'number' || v.teneur === null) &&
+    typeof v.isOnSale === 'boolean'
   )
 }
 
@@ -110,6 +124,9 @@ export async function listPerfumes(input: ListPerfumesInput): Promise<Perfume[]>
     if (input.filters.maxPrice !== undefined) params.set('maxPrice', input.filters.maxPrice.toString())
     if (input.filters.notes && input.filters.notes.length > 0) {
       params.set('notes', input.filters.notes.join(','))
+    }
+    if (input.filters.isOnSale !== undefined) {
+      params.set('isOnSale', input.filters.isOnSale ? '1' : '0')
     }
   }
 
@@ -147,6 +164,8 @@ export async function createPerfume(input: CreatePerfumeInput): Promise<Perfume>
       brand: input.brand,
       description: input.description,
       priceCents: input.priceCents,
+      salePriceCents: input.salePriceCents ?? null,
+      discountPercent: input.discountPercent ?? null,
       stockQuantity: input.stockQuantity,
       imageUrls: input.imageUrls || [],
       scentFamily: input.scentFamily || null,
@@ -154,6 +173,7 @@ export async function createPerfume(input: CreatePerfumeInput): Promise<Perfume>
       topNotes: input.topNotes || [],
       heartNotes: input.heartNotes || [],
       baseNotes: input.baseNotes || [],
+      teneur: input.teneur ?? null,
     }),
   })
 
@@ -185,6 +205,8 @@ export async function updatePerfume(input: UpdatePerfumeInput): Promise<void> {
       brand: input.brand,
       description: input.description,
       priceCents: input.priceCents,
+      salePriceCents: input.salePriceCents ?? null,
+      discountPercent: input.discountPercent ?? null,
       stockQuantity: input.stockQuantity,
       imageUrls: input.imageUrls || [],
       scentFamily: input.scentFamily || null,
@@ -192,6 +214,7 @@ export async function updatePerfume(input: UpdatePerfumeInput): Promise<void> {
       topNotes: input.topNotes || [],
       heartNotes: input.heartNotes || [],
       baseNotes: input.baseNotes || [],
+      teneur: input.teneur ?? null,
     }),
   })
 

@@ -5,6 +5,7 @@ import {
   updatePerfume,
   deletePerfume,
   type Perfume,
+  type PerfumeNote,
 } from '../../api/perfumesApi'
 import { uploadImage } from '../../api/uploadApi'
 import { authStore } from '../../api/authStore'
@@ -49,6 +50,13 @@ export function AdminPerfumesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const parseNotes = (value: string): PerfumeNote[] =>
+    value
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0)
+      .map((name) => ({ name, percentage: 0 }))
+
   const resetForm = () => {
     setName('')
     setBrand('')
@@ -72,9 +80,9 @@ export function AdminPerfumesPage() {
     setStockQuantity(perfume.stockQuantity)
     setImageUrls(perfume.imageUrls.join(', '))
     setScentFamily(perfume.scentFamily || '')
-    setTopNotes(perfume.topNotes.join(', '))
-    setHeartNotes(perfume.heartNotes.join(', '))
-    setBaseNotes(perfume.baseNotes.join(', '))
+    setTopNotes(perfume.topNotes.map((n) => n.name).join(', '))
+    setHeartNotes(perfume.heartNotes.map((n) => n.name).join(', '))
+    setBaseNotes(perfume.baseNotes.map((n) => n.name).join(', '))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -140,9 +148,11 @@ export function AdminPerfumesPage() {
         stockQuantity,
         imageUrls: imageUrls.split(',').map((u) => u.trim()).filter(Boolean),
         scentFamily: scentFamily || null,
-        topNotes: topNotes.split(',').map((n) => n.trim()).filter(Boolean),
-        heartNotes: heartNotes.split(',').map((n) => n.trim()).filter(Boolean),
-        baseNotes: baseNotes.split(',').map((n) => n.trim()).filter(Boolean),
+        topNotes: parseNotes(topNotes),
+        heartNotes: parseNotes(heartNotes),
+        baseNotes: parseNotes(baseNotes),
+        teneur: null,
+        isOnSale: false,
       }
 
       if (editingId) {

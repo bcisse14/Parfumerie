@@ -39,6 +39,10 @@ final class PerfumeVariantController
                     'perfumeId' => (string) $v->perfumeId,
                     'volumeMl' => $v->volumeMl,
                     'priceCents' => $v->price->cents,
+                    'salePriceCents' => $v->salePriceCents,
+                    'discountPercent' => $v->discountPercent,
+                    'effectivePriceCents' => $v->effectivePriceCents(),
+                    'isOnSale' => $v->isOnSale(),
                     'stockQuantity' => $v->stockQuantity,
                 ],
                 $variants
@@ -56,10 +60,22 @@ final class PerfumeVariantController
 
         $volumeMl = (int) ($data['volumeMl'] ?? 0);
         $priceCents = (int) ($data['priceCents'] ?? 0);
+        $salePriceCents = array_key_exists('salePriceCents', $data) ? ($data['salePriceCents'] === null ? null : (int) $data['salePriceCents']) : null;
+        $discountPercent = array_key_exists('discountPercent', $data) ? ($data['discountPercent'] === null ? null : (int) $data['discountPercent']) : null;
         $stockQuantity = (int) ($data['stockQuantity'] ?? 0);
 
         if ($volumeMl <= 0) {
             throw new BadRequestHttpException('volumeMl must be positive.');
+        }
+
+        if ($salePriceCents !== null && $discountPercent !== null) {
+            throw new BadRequestHttpException('Only one of salePriceCents or discountPercent can be set.');
+        }
+        if ($salePriceCents !== null && $salePriceCents >= $priceCents) {
+            throw new BadRequestHttpException('salePriceCents must be lower than priceCents.');
+        }
+        if ($discountPercent !== null && ($discountPercent < 0 || $discountPercent > 90)) {
+            throw new BadRequestHttpException('discountPercent must be between 0 and 90.');
         }
 
         $variant = new PerfumeVariant(
@@ -67,6 +83,8 @@ final class PerfumeVariantController
             perfumeId: PerfumeId::fromUuid(Uuid::fromString($perfumeId)),
             volumeMl: $volumeMl,
             price: Money::fromCents($priceCents),
+            salePriceCents: $salePriceCents,
+            discountPercent: $discountPercent,
             stockQuantity: $stockQuantity,
         );
 
@@ -78,6 +96,10 @@ final class PerfumeVariantController
                 'perfumeId' => (string) $variant->perfumeId,
                 'volumeMl' => $variant->volumeMl,
                 'priceCents' => $variant->price->cents,
+                'salePriceCents' => $variant->salePriceCents,
+                'discountPercent' => $variant->discountPercent,
+                'effectivePriceCents' => $variant->effectivePriceCents(),
+                'isOnSale' => $variant->isOnSale(),
                 'stockQuantity' => $variant->stockQuantity,
             ],
             201
@@ -100,9 +122,27 @@ final class PerfumeVariantController
             throw new NotFoundHttpException('Variant not found.');
         }
 
-        $variant->volumeMl = (int) ($data['volumeMl'] ?? $variant->volumeMl);
-        $variant->price = Money::fromCents((int) ($data['priceCents'] ?? $variant->price->cents));
-        $variant->stockQuantity = (int) ($data['stockQuantity'] ?? $variant->stockQuantity);
+        $newVolumeMl = (int) ($data['volumeMl'] ?? $variant->volumeMl);
+        $newPriceCents = (int) ($data['priceCents'] ?? $variant->price->cents);
+        $newSalePriceCents = array_key_exists('salePriceCents', $data) ? ($data['salePriceCents'] === null ? null : (int) $data['salePriceCents']) : $variant->salePriceCents;
+        $newDiscountPercent = array_key_exists('discountPercent', $data) ? ($data['discountPercent'] === null ? null : (int) $data['discountPercent']) : $variant->discountPercent;
+        $newStockQuantity = (int) ($data['stockQuantity'] ?? $variant->stockQuantity);
+
+        if ($newSalePriceCents !== null && $newDiscountPercent !== null) {
+            throw new BadRequestHttpException('Only one of salePriceCents or discountPercent can be set.');
+        }
+        if ($newSalePriceCents !== null && $newSalePriceCents >= $newPriceCents) {
+            throw new BadRequestHttpException('salePriceCents must be lower than priceCents.');
+        }
+        if ($newDiscountPercent !== null && ($newDiscountPercent < 0 || $newDiscountPercent > 90)) {
+            throw new BadRequestHttpException('discountPercent must be between 0 and 90.');
+        }
+
+        $variant->volumeMl = $newVolumeMl;
+        $variant->price = Money::fromCents($newPriceCents);
+        $variant->salePriceCents = $newSalePriceCents;
+        $variant->discountPercent = $newDiscountPercent;
+        $variant->stockQuantity = $newStockQuantity;
 
         if ($variant->volumeMl <= 0) {
             throw new BadRequestHttpException('volumeMl must be positive.');

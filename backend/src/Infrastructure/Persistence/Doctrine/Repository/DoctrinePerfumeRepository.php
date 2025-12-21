@@ -31,6 +31,8 @@ final class DoctrinePerfumeRepository implements PerfumeRepository
         $entity->setBrand($perfume->brand);
         $entity->setDescription($perfume->description);
         $entity->setPriceCents($perfume->price->cents);
+        $entity->setSalePriceCents($perfume->salePriceCents);
+        $entity->setDiscountPercent($perfume->discountPercent);
         $entity->setStockQuantity($perfume->stockQuantity);
         $entity->setImageUrls($perfume->imageUrls);
         $entity->setScentFamily($perfume->scentFamily);
@@ -38,6 +40,10 @@ final class DoctrinePerfumeRepository implements PerfumeRepository
         $entity->setTopNotes(array_map(fn(PerfumeNote $n) => $n->toArray(), $perfume->topNotes));
         $entity->setHeartNotes(array_map(fn(PerfumeNote $n) => $n->toArray(), $perfume->heartNotes));
         $entity->setBaseNotes(array_map(fn(PerfumeNote $n) => $n->toArray(), $perfume->baseNotes));
+        $entity->setTeneur($perfume->teneur);
+        $isOnSale = $perfume->salePriceCents !== null || (($perfume->discountPercent ?? 0) > 0);
+        $perfume->isOnSale = $isOnSale;
+        $entity->setIsOnSale($isOnSale);
 
         $this->em->persist($entity);
         $this->em->flush();
@@ -97,6 +103,12 @@ final class DoctrinePerfumeRepository implements PerfumeRepository
                 ->setParameter('maxPrice', $filters['maxPrice']);
         }
 
+        // Filter by promotion
+        if (array_key_exists('isOnSale', $filters) && $filters['isOnSale'] !== null) {
+            $qb->andWhere('p.isOnSale = :isOnSale')
+                ->setParameter('isOnSale', (bool) $filters['isOnSale']);
+        }
+
         // Filter by notes - we filter in PHP since JSON_SEARCH is not in DQL
         $entities = $qb->getQuery()->getResult();
         
@@ -118,6 +130,9 @@ final class DoctrinePerfumeRepository implements PerfumeRepository
                 }
                 return false;
             });
+
+            // array_filter preserves keys; ensure JSON encodes as a list ([]) not an object ({}).
+            $entities = array_values($entities);
         }
 
         return array_map(fn (PerfumeDoctrine $e) => $this->toDomain($e), $entities);
@@ -142,6 +157,8 @@ final class DoctrinePerfumeRepository implements PerfumeRepository
             brand: $entity->getBrand(),
             description: $entity->getDescription(),
             price: Money::fromCents($entity->getPriceCents()),
+            salePriceCents: $entity->getSalePriceCents(),
+            discountPercent: $entity->getDiscountPercent(),
             stockQuantity: $entity->getStockQuantity(),
             imageUrls: $entity->getImageUrls(),
             scentFamily: $entity->getScentFamily(),
@@ -149,6 +166,8 @@ final class DoctrinePerfumeRepository implements PerfumeRepository
             topNotes: array_map(fn(array $n) => PerfumeNote::fromArray($n), $entity->getTopNotes()),
             heartNotes: array_map(fn(array $n) => PerfumeNote::fromArray($n), $entity->getHeartNotes()),
             baseNotes: array_map(fn(array $n) => PerfumeNote::fromArray($n), $entity->getBaseNotes()),
+            teneur: $entity->getTeneur(),
+            isOnSale: $entity->isOnSale(),
         );
     }
 }

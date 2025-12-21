@@ -11,3 +11,26 @@ body,
 body {
   margin: 0;
 }
+
+@layer base {
+  body {
+    @apply bg-gradient-to-b from-paper via-white to-paper text-ink antialiased font-sans selection:bg-accent-500/30 selection:text-ink;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display tracking-tight;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-accent-600/60;
+  }
+}

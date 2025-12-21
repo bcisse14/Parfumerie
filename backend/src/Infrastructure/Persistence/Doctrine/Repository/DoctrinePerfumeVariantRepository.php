@@ -30,6 +30,8 @@ final class DoctrinePerfumeVariantRepository implements PerfumeVariantRepository
 
         $entity->setVolumeMl($variant->volumeMl);
         $entity->setPriceCents($variant->price->cents);
+        $entity->setSalePriceCents($variant->salePriceCents);
+        $entity->setDiscountPercent($variant->discountPercent);
         $entity->setStockQuantity($variant->stockQuantity);
 
         $this->em->persist($entity);
@@ -73,6 +75,8 @@ final class DoctrinePerfumeVariantRepository implements PerfumeVariantRepository
             perfumeId: PerfumeId::fromUuid(Uuid::fromString($entity->getPerfumeId())),
             volumeMl: $entity->getVolumeMl(),
             price: Money::fromCents($entity->getPriceCents()),
+            salePriceCents: $entity->getSalePriceCents(),
+            discountPercent: $entity->getDiscountPercent(),
             stockQuantity: $entity->getStockQuantity(),
         );
     }

@@ -1,7 +1,7 @@
 security:
     password_hashers:
-        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
-        App\Infrastructure\Persistence\Doctrine\Entity\UserDoctrine: 'auto'
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: "auto"
+        App\Infrastructure\Persistence\Doctrine\Entity\UserDoctrine: "auto"
 
     providers:
         app_user_provider:
@@ -32,13 +32,17 @@ security:
             jwt: ~
 
     access_control:
+        - { path: ^/api, roles: PUBLIC_ACCESS, methods: [OPTIONS] }
         - { path: ^/api/health, roles: PUBLIC_ACCESS }
         - { path: ^/api/login, roles: PUBLIC_ACCESS }
         - { path: ^/api/register, roles: PUBLIC_ACCESS }
+        - { path: ^/api/oauth, roles: PUBLIC_ACCESS }
         - { path: ^/api/perfumes/.*/variants$, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/perfumes, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/categories, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/shipping/settings, roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: ^/api/orders$, roles: ROLE_USER, methods: [POST] }
+        - { path: ^/api/orders/.+, roles: ROLE_USER, methods: [GET] }
         - { path: ^/api/admin, roles: ROLE_ADMIN }
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
 

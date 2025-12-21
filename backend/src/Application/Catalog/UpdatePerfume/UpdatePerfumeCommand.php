@@ -18,6 +18,8 @@ final class UpdatePerfumeCommand
         public readonly string $brand,
         public readonly ?string $description,
         public readonly int $priceCents,
+        public readonly ?int $salePriceCents = null,
+        public readonly ?int $discountPercent = null,
         public readonly int $stockQuantity,
         public readonly array $imageUrls = [],
         public readonly ?string $scentFamily = null,
@@ -25,6 +27,8 @@ final class UpdatePerfumeCommand
         public readonly array $topNotes = [],
         public readonly array $heartNotes = [],
         public readonly array $baseNotes = [],
+        public readonly ?float $teneur = null,
+        public readonly ?bool $isOnSale = null,
     ) {
     }
 }

@@ -27,6 +27,8 @@ final class CreatePerfumeHandler
             brand: $command->brand,
             description: $command->description,
             price: Money::fromCents($command->priceCents),
+            salePriceCents: $command->salePriceCents,
+            discountPercent: $command->discountPercent,
             stockQuantity: $command->stockQuantity,
             imageUrls: $command->imageUrls,
             scentFamily: $command->scentFamily,
@@ -34,6 +36,8 @@ final class CreatePerfumeHandler
             topNotes: array_map(fn(array $n) => PerfumeNote::fromArray($n), $command->topNotes),
             heartNotes: array_map(fn(array $n) => PerfumeNote::fromArray($n), $command->heartNotes),
             baseNotes: array_map(fn(array $n) => PerfumeNote::fromArray($n), $command->baseNotes),
+            teneur: $command->teneur,
+            isOnSale: $command->isOnSale,
         );
 
         $this->perfumes->save($perfume);
@@ -44,6 +48,9 @@ final class CreatePerfumeHandler
             brand: $perfume->brand,
             description: $perfume->description,
             priceCents: $perfume->price->cents,
+            salePriceCents: $perfume->salePriceCents,
+            discountPercent: $perfume->discountPercent,
+            effectivePriceCents: $perfume->effectivePriceCents(),
             stockQuantity: $perfume->stockQuantity,
             imageUrls: $perfume->imageUrls,
             scentFamily: $perfume->scentFamily,
@@ -51,6 +58,8 @@ final class CreatePerfumeHandler
             topNotes: array_map(fn(PerfumeNote $n) => $n->toArray(), $perfume->topNotes),
             heartNotes: array_map(fn(PerfumeNote $n) => $n->toArray(), $perfume->heartNotes),
             baseNotes: array_map(fn(PerfumeNote $n) => $n->toArray(), $perfume->baseNotes),
+            teneur: $perfume->teneur,
+            isOnSale: $perfume->isOnSale,
         );
     }
 }

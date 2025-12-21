@@ -31,6 +31,8 @@ final class UpdatePerfumeHandler
         $perfume->brand = $command->brand;
         $perfume->description = $command->description;
         $perfume->price = Money::fromCents($command->priceCents);
+        $perfume->salePriceCents = $command->salePriceCents;
+        $perfume->discountPercent = $command->discountPercent;
         $perfume->stockQuantity = $command->stockQuantity;
         $perfume->imageUrls = $command->imageUrls;
         $perfume->scentFamily = $command->scentFamily;
@@ -38,6 +40,15 @@ final class UpdatePerfumeHandler
         $perfume->topNotes = array_map(fn(array $n) => PerfumeNote::fromArray($n), $command->topNotes);
         $perfume->heartNotes = array_map(fn(array $n) => PerfumeNote::fromArray($n), $command->heartNotes);
         $perfume->baseNotes = array_map(fn(array $n) => PerfumeNote::fromArray($n), $command->baseNotes);
+
+        if ($command->teneur !== null) {
+            $perfume->teneur = $command->teneur;
+        }
+        if ($command->isOnSale !== null) {
+            $perfume->isOnSale = $command->isOnSale;
+        }
+
+        $perfume->isOnSale = $perfume->salePriceCents !== null || (($perfume->discountPercent ?? 0) > 0);
 
         $this->perfumes->save($perfume);
     }

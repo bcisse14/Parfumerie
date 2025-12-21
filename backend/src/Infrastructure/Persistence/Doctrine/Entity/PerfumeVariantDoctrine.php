@@ -23,6 +23,12 @@ class PerfumeVariantDoctrine
     #[ORM\Column(type: 'integer')]
     private int $priceCents;
 
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $salePriceCents = null;
+
+    #[ORM\Column(type: 'smallint', nullable: true)]
+    private ?int $discountPercent = null;
+
     #[ORM\Column(type: 'integer')]
     private int $stockQuantity;
 
@@ -64,6 +70,26 @@ class PerfumeVariantDoctrine
     public function setPriceCents(int $priceCents): void
     {
         $this->priceCents = $priceCents;
+    }
+
+    public function getSalePriceCents(): ?int
+    {
+        return $this->salePriceCents;
+    }
+
+    public function setSalePriceCents(?int $salePriceCents): void
+    {
+        $this->salePriceCents = $salePriceCents;
+    }
+
+    public function getDiscountPercent(): ?int
+    {
+        return $this->discountPercent;
+    }
+
+    public function setDiscountPercent(?int $discountPercent): void
+    {
+        $this->discountPercent = $discountPercent;
     }
 
     public function getStockQuantity(): int

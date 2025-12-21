@@ -1,25 +1,36 @@
 # This file is the entry point to configure your own services.
 # Files in the packages/ subdirectory configure your dependencies.
 
+# Put parameters here that don\x27t need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
 
+
 services:
+    # default configuration for services in this file
     _defaults:
-        autowire: true
-        autoconfigure: true
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+        bind:
+            $frontendBaseUrl: "%env(string:FRONTEND_BASE_URL)%"
 
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
     App\:
-        resource: '../src/'
+        resource: "../src/"
         exclude:
-            - '../src/DependencyInjection/'
-            - '../src/Entity/'
-            - '../src/Infrastructure/Persistence/Doctrine/Entity/'
-            - '../src/UI/Http/Controller/'
-            - '../src/Kernel.php'
+            - "../src/DependencyInjection/"
+            - "../src/Entity/"
+            - "../src/Infrastructure/Persistence/Doctrine/Entity/"
+            - "../src/UI/Http/Controller/"
+            - "../src/Kernel.php"
 
+    # controllers are imported separately to make sure services can be fetched
     App\UI\Http\Controller\:
-        resource: '../src/UI/Http/Controller/'
-        tags: ['controller.service_arguments']
+        resource: "../src/UI/Http/Controller/"
+        tags: ["controller.service_arguments"]
+        bind:
+            $frontendBaseUrl: "%env(string:FRONTEND_BASE_URL)%"
 
     App\Application\Port\IdGenerator:
         class: App\Infrastructure\Id\RamseyUuidGenerator
@@ -27,6 +38,7 @@ services:
     App\Application\Port\PasswordHasher:
         class: App\Infrastructure\Security\SymfonyPasswordHasher
 
+    # Repositories
     App\Domain\Auth\User\UserRepository:
         class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository
 
@@ -36,5 +48,36 @@ services:
     App\Domain\Catalog\Category\CategoryRepository:
         class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrineCategoryRepository
 
+    App\Domain\Catalog\Perfume\PerfumeVariantRepository:
+        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrinePerfumeVariantRepository
+
+    App\Domain\Checkout\Order\OrderRepository:
+        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrineOrderRepository
+
     App\Domain\Checkout\Shipping\ShippingSettingsRepository:
         class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrineShippingSettingsRepository
+
+    # Default admin bootstrap (if used)
+    App\Application\Auth\EnsureDefaultAdmin\EnsureDefaultAdmin:
+        arguments:
+            $adminEmail: "%env(string:ADMIN_EMAIL)%"
+            $adminPlainPassword: "%env(string:ADMIN_PASSWORD)%"
+
+    # OAuth (Google + Microsoft)
+    App\Infrastructure\OAuth\OAuthStateSigner:
+        arguments:
+            $appSecret: "%env(APP_SECRET)%"
+
+    App\Infrastructure\OAuth\GoogleOAuthClient:
+        arguments:
+            $clientId: "%env(string:GOOGLE_OAUTH_CLIENT_ID)%"
+            $clientSecret: "%env(string:GOOGLE_OAUTH_CLIENT_SECRET)%"
+
+    App\Infrastructure\OAuth\MicrosoftOAuthClient:
+        arguments:
+            $clientId: "%env(string:MICROSOFT_OAUTH_CLIENT_ID)%"
+            $clientSecret: "%env(string:MICROSOFT_OAUTH_CLIENT_SECRET)%"
+            $tenant: "%env(string:MICROSOFT_OAUTH_TENANT)%"
+
+    # add more service definitions when explicit configuration is needed
+    # please note that last definitions always *replace* previous ones

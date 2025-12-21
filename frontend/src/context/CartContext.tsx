@@ -14,6 +14,7 @@ type CartContextValue = {
   subtotalCents: number
   addToCart: (perfume: Perfume, quantity?: number, variant?: PerfumeVariant) => void
   updateQuantity: (itemKey: string, quantity: number) => void
+  clearCart: () => void
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
@@ -47,14 +48,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const maxStock = existing.variant?.stockQuantity ?? existing.perfume.stockQuantity
       const qty = Math.max(0, Math.min(quantity, Math.max(0, maxStock)))
       if (qty === 0) {
-        const { [itemKey]: _, ...rest } = prev
-        return rest
+        const next = { ...prev }
+        delete next[itemKey]
+        return next
       }
       return {
         ...prev,
         [itemKey]: { ...existing, quantity: qty },
       }
     })
+  }
+
+  const clearCart = () => {
+    setCart({})
   }
 
   const cartItems = useMemo(() => Object.values(cart), [cart])
@@ -67,7 +73,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const subtotalCents = useMemo(
     () =>
       cartItems.reduce(
-        (sum, i) => sum + (i.variant?.priceCents ?? i.perfume.priceCents) * i.quantity,
+        (sum, i) =>
+          sum +
+          ((i.variant
+            ? typeof i.variant.effectivePriceCents === 'number' &&
+              i.variant.effectivePriceCents < i.variant.priceCents
+              ? i.variant.effectivePriceCents
+              : i.variant.priceCents
+            : i.perfume.isOnSale &&
+                typeof i.perfume.effectivePriceCents === 'number' &&
+                i.perfume.effectivePriceCents < i.perfume.priceCents
+              ? i.perfume.effectivePriceCents
+              : i.perfume.priceCents) ?? 0) *
+            i.quantity,
         0
       ),
     [cartItems]
@@ -81,6 +99,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         subtotalCents,
         addToCart,
         updateQuantity,
+        clearCart,
       }}
     >
       {children}

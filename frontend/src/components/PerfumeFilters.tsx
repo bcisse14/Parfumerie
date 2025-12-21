@@ -11,6 +11,7 @@ export function PerfumeFilters({ onFiltersChange, availableScentFamilies, availa
   const [search, setSearch] = useState('')
   const [gender, setGender] = useState<string>('')
   const [scentFamily, setScentFamily] = useState<string>('')
+  const [isOnSale, setIsOnSale] = useState(false)
   const [minPrice, setMinPrice] = useState<string>('')
   const [maxPrice, setMaxPrice] = useState<string>('')
   const [selectedNotes, setSelectedNotes] = useState<string[]>([])
@@ -23,6 +24,7 @@ export function PerfumeFilters({ onFiltersChange, availableScentFamilies, availa
       if (search.trim()) filters.search = search.trim()
       if (gender) filters.gender = gender
       if (scentFamily) filters.scentFamily = scentFamily
+      if (isOnSale) filters.isOnSale = true
       if (minPrice) filters.minPrice = Math.round(parseFloat(minPrice) * 100)
       if (maxPrice) filters.maxPrice = Math.round(parseFloat(maxPrice) * 100)
       if (selectedNotes.length > 0) filters.notes = selectedNotes
@@ -31,12 +33,13 @@ export function PerfumeFilters({ onFiltersChange, availableScentFamilies, availa
     }, 300) // Debounce de 300ms
 
     return () => clearTimeout(timer)
-  }, [search, gender, scentFamily, minPrice, maxPrice, selectedNotes, onFiltersChange])
+  }, [search, gender, scentFamily, isOnSale, minPrice, maxPrice, selectedNotes, onFiltersChange])
 
   const handleReset = () => {
     setSearch('')
     setGender('')
     setScentFamily('')
+    setIsOnSale(false)
     setMinPrice('')
     setMaxPrice('')
     setSelectedNotes([])
@@ -54,11 +57,12 @@ export function PerfumeFilters({ onFiltersChange, availableScentFamilies, availa
     (search ? 1 : 0) +
     (gender ? 1 : 0) +
     (scentFamily ? 1 : 0) +
+    (isOnSale ? 1 : 0) +
     (minPrice || maxPrice ? 1 : 0) +
     (selectedNotes.length > 0 ? 1 : 0)
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+    <div className="bg-white rounded-lg shadow-sm border border-ink/10">
       {/* Barre de recherche toujours visible */}
       <div className="p-4">
         <div className="relative">
@@ -67,10 +71,10 @@ export function PerfumeFilters({ onFiltersChange, availableScentFamilies, availa
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Rechercher par nom ou marque..."
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2 border border-ink/15 rounded-md focus:ring-2 focus:ring-accent-500 focus:border-transparent"
           />
           <svg
-            className="absolute left-3 top-2.5 h-5 w-5 text-gray-400"
+            className="absolute left-3 top-2.5 h-5 w-5 text-ink/40"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -86,7 +90,7 @@ export function PerfumeFilters({ onFiltersChange, availableScentFamilies, availa
 
         <button
           onClick={() => setShowFilters(!showFilters)}
-          className="mt-3 w-full flex items-center justify-between px-4 py-2 text-sm font-medium text-gray-700 bg-gray-50 rounded-md hover:bg-gray-100"
+          className="mt-3 w-full flex items-center justify-between px-4 py-2 text-sm font-medium text-ink/70 bg-paper rounded-md hover:bg-paper/80"
         >
           <span className="flex items-center gap-2">
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -94,7 +98,7 @@ export function PerfumeFilters({ onFiltersChange, availableScentFamilies, availa
             </svg>
             Filtres avancés
             {activeFiltersCount > 0 && (
-              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-gray-900 rounded-full">
+              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-ink bg-accent-500 rounded-full">
                 {activeFiltersCount}
               </span>
             )}
@@ -112,10 +116,22 @@ export function PerfumeFilters({ onFiltersChange, availableScentFamilies, availa
 
       {/* Filtres avancés (collapsibles) */}
       {showFilters && (
-        <div className="px-4 pb-4 space-y-4 border-t border-gray-200 pt-4">
+        <div className="px-4 pb-4 space-y-4 border-t border-ink/10 pt-4">
+          <div>
+            <label className="flex items-center gap-2 text-sm font-medium text-ink/70">
+              <input
+                type="checkbox"
+                checked={isOnSale}
+                onChange={(e) => setIsOnSale(e.target.checked)}
+                className="h-4 w-4 text-accent-600 border-ink/15 rounded focus:ring-accent-500"
+              />
+              En promotion
+            </label>
+          </div>
+
           {/* Genre */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-ink/70 mb-2">
               Genre
             </label>
             <div className="flex flex-wrap gap-2">
@@ -125,8 +141,8 @@ export function PerfumeFilters({ onFiltersChange, availableScentFamilies, availa
                   onClick={() => setGender(gender === g ? '' : g)}
                   className={`px-4 py-2 text-sm rounded-md border transition-colors ${
                     gender === g
-                      ? 'bg-gray-900 text-white border-gray-900'
-                      : 'bg-white text-gray-700 border-gray-300 hover:border-gray-400'
+                      ? 'bg-ink text-paper border-ink'
+                      : 'bg-white text-ink/70 border-ink/15 hover:border-ink/30'
                   }`}
                 >
                   {g}
@@ -138,14 +154,14 @@ export function PerfumeFilters({ onFiltersChange, availableScentFamilies, availa
           {/* Famille olfactive */}
           {availableScentFamilies.length > 0 && (
             <div>
-              <label htmlFor="scentFamily" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="scentFamily" className="block text-sm font-medium text-ink/70 mb-2">
                 Famille olfactive
               </label>
               <select
                 id="scentFamily"
                 value={scentFamily}
                 onChange={(e) => setScentFamily(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                className="w-full px-3 py-2 border border-ink/15 rounded-md focus:ring-2 focus:ring-accent-500 focus:border-transparent"
               >
                 <option value="">Toutes les familles</option>
                 {availableScentFamilies.map((family) => (
@@ -159,7 +175,7 @@ export function PerfumeFilters({ onFiltersChange, availableScentFamilies, availa
 
           {/* Prix */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-ink/70 mb-2">
               Prix (€)
             </label>
             <div className="grid grid-cols-2 gap-3">
@@ -171,7 +187,7 @@ export function PerfumeFilters({ onFiltersChange, availableScentFamilies, availa
                   placeholder="Min"
                   min="0"
                   step="0.01"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-ink/15 rounded-md focus:ring-2 focus:ring-accent-500 focus:border-transparent"
                 />
               </div>
               <div>
@@ -182,7 +198,7 @@ export function PerfumeFilters({ onFiltersChange, availableScentFamilies, availa
                   placeholder="Max"
                   min="0"
                   step="0.01"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-ink/15 rounded-md focus:ring-2 focus:ring-accent-500 focus:border-transparent"
                 />
               </div>
             </div>
@@ -191,23 +207,23 @@ export function PerfumeFilters({ onFiltersChange, availableScentFamilies, availa
           {/* Notes */}
           {availableNotes.length > 0 && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-ink/70 mb-2">
                 Notes ({selectedNotes.length} sélectionnée{selectedNotes.length !== 1 ? 's' : ''})
               </label>
-              <div className="max-h-48 overflow-y-auto border border-gray-200 rounded-md p-2">
+              <div className="max-h-48 overflow-y-auto border border-ink/10 rounded-md p-2">
                 <div className="space-y-1">
                   {availableNotes.map((note) => (
                     <label
                       key={note}
-                      className="flex items-center px-2 py-1.5 hover:bg-gray-50 rounded cursor-pointer"
+                      className="flex items-center px-2 py-1.5 hover:bg-paper rounded cursor-pointer"
                     >
                       <input
                         type="checkbox"
                         checked={selectedNotes.includes(note)}
                         onChange={() => toggleNote(note)}
-                        className="h-4 w-4 text-gray-900 border-gray-300 rounded focus:ring-gray-900"
+                        className="h-4 w-4 text-accent-600 border-ink/15 rounded focus:ring-accent-500"
                       />
-                      <span className="ml-2 text-sm text-gray-700">{note}</span>
+                      <span className="ml-2 text-sm text-ink/70">{note}</span>
                     </label>
                   ))}
                 </div>
@@ -219,7 +235,7 @@ export function PerfumeFilters({ onFiltersChange, availableScentFamilies, availa
           {activeFiltersCount > 0 && (
             <button
               onClick={handleReset}
-              className="w-full px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors"
+              className="w-full px-4 py-2 text-sm font-medium text-ink/70 bg-paper rounded-md hover:bg-paper/80 transition-colors"
             >
               Réinitialiser les filtres
             </button>

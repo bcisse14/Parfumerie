@@ -1,11 +1,6 @@
-import forms from '@tailwindcss/forms'
+// Keep this file for ESM toolchains, but source-of-truth lives in `tailwind.config.cjs`
+// so Docker/Node CJS loaders reliably pick up custom tokens like `paper` and `ink`.
+import config from './tailwind.config.cjs'
 
-/** @type {import('tailwindcss').Config} */
-export default {
-  content: ['./index.html', './src/**/*.{ts,tsx}'],
-  theme: {
-    extend: {},
-  },
-  plugins: [forms],
-}
+export default config
 

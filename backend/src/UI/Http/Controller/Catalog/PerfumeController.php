@@ -51,6 +51,11 @@ final class PerfumeController
             $filters['notes'] = is_array($notes) ? $notes : explode(',', (string) $notes);
         }
 
+        if (null !== $request->query->get('isOnSale')) {
+            $raw = $request->query->get('isOnSale');
+            $filters['isOnSale'] = filter_var($raw, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        }
+
         return new JsonResponse($this->listHandler->handle($filters));
     }
 
@@ -66,12 +71,29 @@ final class PerfumeController
         $brand = (string) ($data['brand'] ?? '');
         $description = isset($data['description']) ? (string) $data['description'] : null;
         $priceCents = (int) ($data['priceCents'] ?? 0);
+        $salePriceCents = array_key_exists('salePriceCents', $data) ? ($data['salePriceCents'] === null ? null : (int) $data['salePriceCents']) : null;
+        $discountPercent = array_key_exists('discountPercent', $data) ? ($data['discountPercent'] === null ? null : (int) $data['discountPercent']) : null;
         $stockQuantity = (int) ($data['stockQuantity'] ?? 0);
         $imageUrls = isset($data['imageUrls']) && is_array($data['imageUrls']) ? $data['imageUrls'] : [];
         $scentFamily = isset($data['scentFamily']) ? (string) $data['scentFamily'] : null;
+        $gender = isset($data['gender']) ? (string) $data['gender'] : null;
         $topNotes = isset($data['topNotes']) && is_array($data['topNotes']) ? $data['topNotes'] : [];
         $heartNotes = isset($data['heartNotes']) && is_array($data['heartNotes']) ? $data['heartNotes'] : [];
         $baseNotes = isset($data['baseNotes']) && is_array($data['baseNotes']) ? $data['baseNotes'] : [];
+        $teneur = array_key_exists('teneur', $data) && $data['teneur'] !== null ? (float) $data['teneur'] : null;
+        $isOnSale = isset($data['isOnSale']) ? (bool) $data['isOnSale'] : false;
+
+        if ($salePriceCents !== null && $discountPercent !== null) {
+            throw new BadRequestHttpException('Only one of salePriceCents or discountPercent can be set.');
+        }
+        if ($salePriceCents !== null && $salePriceCents >= $priceCents) {
+            throw new BadRequestHttpException('salePriceCents must be lower than priceCents.');
+        }
+        if ($discountPercent !== null && ($discountPercent < 0 || $discountPercent > 90)) {
+            throw new BadRequestHttpException('discountPercent must be between 0 and 90.');
+        }
+
+        $isOnSale = $salePriceCents !== null || ($discountPercent !== null && $discountPercent > 0);
 
         if ($name === '' || $brand === '') {
             throw new BadRequestHttpException('name and brand are required.');
@@ -83,6 +105,8 @@ final class PerfumeController
                 $brand,
                 $description,
                 $priceCents,
+                $salePriceCents,
+                $discountPercent,
                 $stockQuantity,
                 $imageUrls,
                 $scentFamily,
@@ -90,6 +114,8 @@ final class PerfumeController
                 $topNotes,
                 $heartNotes,
                 $baseNotes,
+                $teneur,
+                $isOnSale,
             ),
         );
 
@@ -100,6 +126,9 @@ final class PerfumeController
                 'brand' => $result->brand,
                 'description' => $result->description,
                 'priceCents' => $result->priceCents,
+                'salePriceCents' => $result->salePriceCents,
+                'discountPercent' => $result->discountPercent,
+                'effectivePriceCents' => $result->effectivePriceCents,
                 'stockQuantity' => $result->stockQuantity,
                 'imageUrls' => $result->imageUrls,
                 'scentFamily' => $result->scentFamily,
@@ -107,6 +136,8 @@ final class PerfumeController
                 'topNotes' => $result->topNotes,
                 'heartNotes' => $result->heartNotes,
                 'baseNotes' => $result->baseNotes,
+                'teneur' => $result->teneur,
+                'isOnSale' => $result->isOnSale,
             ],
             201,
         );
@@ -124,6 +155,8 @@ final class PerfumeController
         $brand = (string) ($data['brand'] ?? '');
         $description = isset($data['description']) ? (string) $data['description'] : null;
         $priceCents = (int) ($data['priceCents'] ?? 0);
+        $salePriceCents = array_key_exists('salePriceCents', $data) ? ($data['salePriceCents'] === null ? null : (int) $data['salePriceCents']) : null;
+        $discountPercent = array_key_exists('discountPercent', $data) ? ($data['discountPercent'] === null ? null : (int) $data['discountPercent']) : null;
         $stockQuantity = (int) ($data['stockQuantity'] ?? 0);
         $imageUrls = isset($data['imageUrls']) && is_array($data['imageUrls']) ? $data['imageUrls'] : [];
         $scentFamily = isset($data['scentFamily']) ? (string) $data['scentFamily'] : null;
@@ -131,6 +164,20 @@ final class PerfumeController
         $topNotes = isset($data['topNotes']) && is_array($data['topNotes']) ? $data['topNotes'] : [];
         $heartNotes = isset($data['heartNotes']) && is_array($data['heartNotes']) ? $data['heartNotes'] : [];
         $baseNotes = isset($data['baseNotes']) && is_array($data['baseNotes']) ? $data['baseNotes'] : [];
+        $teneur = array_key_exists('teneur', $data) ? ($data['teneur'] === null ? null : (float) $data['teneur']) : null;
+        $isOnSale = array_key_exists('isOnSale', $data) ? (bool) $data['isOnSale'] : null;
+
+        if ($salePriceCents !== null && $discountPercent !== null) {
+            throw new BadRequestHttpException('Only one of salePriceCents or discountPercent can be set.');
+        }
+        if ($salePriceCents !== null && $salePriceCents >= $priceCents) {
+            throw new BadRequestHttpException('salePriceCents must be lower than priceCents.');
+        }
+        if ($discountPercent !== null && ($discountPercent < 0 || $discountPercent > 90)) {
+            throw new BadRequestHttpException('discountPercent must be between 0 and 90.');
+        }
+
+        $isOnSale = $salePriceCents !== null || ($discountPercent !== null && $discountPercent > 0);
 
         if ($name === '' || $brand === '') {
             throw new BadRequestHttpException('name and brand are required.');
@@ -144,6 +191,8 @@ final class PerfumeController
                     $brand,
                     $description,
                     $priceCents,
+                    $salePriceCents,
+                    $discountPercent,
                     $stockQuantity,
                     $imageUrls,
                     $scentFamily,
@@ -151,6 +200,8 @@ final class PerfumeController
                     $topNotes,
                     $heartNotes,
                     $baseNotes,
+                    $teneur,
+                    $isOnSale,
                 ),
             );
         } catch (\InvalidArgumentException $e) {

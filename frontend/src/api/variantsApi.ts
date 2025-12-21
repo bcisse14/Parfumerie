@@ -5,6 +5,10 @@ export type PerfumeVariant = {
   perfumeId: string
   volumeMl: number
   priceCents: number
+  salePriceCents?: number | null
+  discountPercent?: number | null
+  effectivePriceCents?: number
+  isOnSale?: boolean
   stockQuantity: number
 }
 
@@ -14,6 +18,8 @@ export type CreateVariantInput = {
   perfumeId: string
   volumeMl: number
   priceCents: number
+  salePriceCents?: number | null
+  discountPercent?: number | null
   stockQuantity: number
 }
 
@@ -24,6 +30,8 @@ export type UpdateVariantInput = {
   variantId: string
   volumeMl: number
   priceCents: number
+  salePriceCents?: number | null
+  discountPercent?: number | null
   stockQuantity: number
 }
 
@@ -91,6 +99,8 @@ export async function createVariant(input: CreateVariantInput): Promise<PerfumeV
     body: JSON.stringify({
       volumeMl: input.volumeMl,
       priceCents: input.priceCents,
+      salePriceCents: input.salePriceCents ?? null,
+      discountPercent: input.discountPercent ?? null,
       stockQuantity: input.stockQuantity,
     }),
   })
@@ -117,6 +127,8 @@ export async function updateVariant(input: UpdateVariantInput): Promise<void> {
       body: JSON.stringify({
         volumeMl: input.volumeMl,
         priceCents: input.priceCents,
+        salePriceCents: input.salePriceCents ?? null,
+        discountPercent: input.discountPercent ?? null,
         stockQuantity: input.stockQuantity,
       }),
     }

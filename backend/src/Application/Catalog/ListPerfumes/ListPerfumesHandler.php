@@ -14,8 +14,8 @@ final class ListPerfumesHandler
     }
 
     /**
-     * @param array{search?: string, gender?: string, scentFamily?: string, minPrice?: int, maxPrice?: int, notes?: array<string>} $filters
-     * @return list<array{id: string, name: string, brand: string, description: ?string, priceCents: int, stockQuantity: int, imageUrls: array<string>, scentFamily: ?string, gender: ?string, topNotes: array<array{name: string, percentage: int}>, heartNotes: array<array{name: string, percentage: int}>, baseNotes: array<array{name: string, percentage: int}>}>
+      * @param array{search?: string, gender?: string, scentFamily?: string, minPrice?: int, maxPrice?: int, notes?: array<string>} $filters
+          * @return list<array{id: string, name: string, brand: string, description: ?string, priceCents: int, salePriceCents: ?int, discountPercent: ?int, effectivePriceCents: int, stockQuantity: int, imageUrls: array<string>, scentFamily: ?string, gender: ?string, topNotes: array<array{name: string, percentage: int}>, heartNotes: array<array{name: string, percentage: int}>, baseNotes: array<array{name: string, percentage: int}>, teneur: ?float, isOnSale: bool}>
      */
     public function handle(array $filters = []): array
     {
@@ -30,6 +30,9 @@ final class ListPerfumesHandler
                 'brand' => $p->brand,
                 'description' => $p->description,
                 'priceCents' => $p->price->cents,
+                'salePriceCents' => $p->salePriceCents,
+                'discountPercent' => $p->discountPercent,
+                'effectivePriceCents' => $p->effectivePriceCents(),
                 'stockQuantity' => $p->stockQuantity,
                 'imageUrls' => $p->imageUrls,
                 'scentFamily' => $p->scentFamily,
@@ -37,6 +40,8 @@ final class ListPerfumesHandler
                 'topNotes' => array_map(fn(PerfumeNote $n) => $n->toArray(), $p->topNotes),
                 'heartNotes' => array_map(fn(PerfumeNote $n) => $n->toArray(), $p->heartNotes),
                 'baseNotes' => array_map(fn(PerfumeNote $n) => $n->toArray(), $p->baseNotes),
+                'teneur' => $p->teneur,
+                'isOnSale' => $p->isOnSale,
             ],
             $perfumes,
         );

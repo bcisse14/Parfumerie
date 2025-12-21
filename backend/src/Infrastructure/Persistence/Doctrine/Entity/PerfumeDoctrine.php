@@ -26,6 +26,12 @@ class PerfumeDoctrine
     #[ORM\Column(type: 'integer')]
     private int $priceCents;
 
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $salePriceCents = null;
+
+    #[ORM\Column(type: 'smallint', nullable: true)]
+    private ?int $discountPercent = null;
+
     #[ORM\Column(type: 'integer')]
     private int $stockQuantity;
 
@@ -46,6 +52,12 @@ class PerfumeDoctrine
 
     #[ORM\Column(type: 'json')]
     private array $baseNotes = [];
+
+    #[ORM\Column(type: 'decimal', precision: 2, scale: 1, nullable: true)]
+    private ?string $teneur = null;
+
+    #[ORM\Column(type: 'boolean')]
+    private bool $isOnSale = false;
 
     public function getId(): string
     {
@@ -95,6 +107,26 @@ class PerfumeDoctrine
     public function setPriceCents(int $priceCents): void
     {
         $this->priceCents = $priceCents;
+    }
+
+    public function getSalePriceCents(): ?int
+    {
+        return $this->salePriceCents;
+    }
+
+    public function setSalePriceCents(?int $salePriceCents): void
+    {
+        $this->salePriceCents = $salePriceCents;
+    }
+
+    public function getDiscountPercent(): ?int
+    {
+        return $this->discountPercent;
+    }
+
+    public function setDiscountPercent(?int $discountPercent): void
+    {
+        $this->discountPercent = $discountPercent;
     }
 
     public function getStockQuantity(): int
@@ -189,5 +221,25 @@ class PerfumeDoctrine
     public function setBaseNotes(array $baseNotes): void
     {
         $this->baseNotes = $baseNotes;
+    }
+
+    public function getTeneur(): ?float
+    {
+        return $this->teneur === null ? null : (float) $this->teneur;
+    }
+
+    public function setTeneur(?float $teneur): void
+    {
+        $this->teneur = $teneur === null ? null : number_format($teneur, 1, '.', '');
+    }
+
+    public function isOnSale(): bool
+    {
+        return $this->isOnSale;
+    }
+
+    public function setIsOnSale(bool $isOnSale): void
+    {
+        $this->isOnSale = $isOnSale;
     }
 }
