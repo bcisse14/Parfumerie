@@ -40,7 +40,66 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-14">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-14">
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute inset-0 text-ink/25">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1200 700"
+            className="h-full w-full"
+            preserveAspectRatio="xMidYMid slice"
+            fill="none"
+          >
+            <path
+              d="M688 132c0-30-24-54-54-54h-68c-30 0-54 24-54 54v48c0 12-8 23-19 27-45 16-77 59-77 109v250c0 30 24 54 54 54h260c30 0 54-24 54-54V316c0-50-32-93-77-109-11-4-19-15-19-27v-48Z"
+              stroke="currentColor"
+              strokeWidth="3"
+            />
+            <path
+              d="M540 150h160"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M430 330c70-54 170-74 270-58 53 9 104 30 150 62"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M420 420c78-30 164-36 250-16 62 14 120 42 170 82"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M392 520c88-12 178-2 260 30 60 24 114 58 160 100"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+
+            <g stroke="currentColor" strokeWidth="3" opacity="0.9">
+              <path d="M220 560c38-70 70-105 96-105 30 0 60 40 92 120" strokeLinecap="round" />
+              <path d="M272 520c22-44 44-66 66-66 22 0 44 22 66 66" strokeLinecap="round" />
+              <path d="M240 605h250" strokeLinecap="round" />
+              <path d="M260 605c18-22 40-34 66-34 26 0 48 12 66 34" strokeLinecap="round" />
+            </g>
+
+            <g opacity="0.7">
+              <circle cx="880" cy="160" r="6" fill="currentColor" />
+              <circle cx="920" cy="210" r="4" fill="currentColor" />
+              <circle cx="850" cy="230" r="3" fill="currentColor" />
+              <circle cx="980" cy="260" r="5" fill="currentColor" />
+              <circle cx="910" cy="300" r="3" fill="currentColor" />
+              <circle cx="1020" cy="220" r="4" fill="currentColor" />
+            </g>
+          </svg>
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-paper/70 via-white/30 to-paper/70" />
+      </div>
+
       <div className="w-full max-w-md overflow-hidden rounded-3xl border border-ink/10 bg-white/70 p-8 backdrop-blur">
         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ink/60">Espace client</p>
         <h1 className="mt-3 text-4xl font-bold leading-none text-ink">Créer un compte</h1>

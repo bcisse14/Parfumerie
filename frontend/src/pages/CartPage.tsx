@@ -38,7 +38,51 @@ export function CartPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-bold tracking-tight text-ink">Panier</h1>
+      <div className="relative mb-10 overflow-hidden rounded-3xl border border-ink/10 bg-white/70 p-8 backdrop-blur">
+        <div className="pointer-events-none absolute inset-0 text-ink/25">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1200 420"
+            className="h-full w-full"
+            preserveAspectRatio="xMidYMid slice"
+            fill="none"
+          >
+            <path
+              d="M205 290c160-110 360-120 540-20 80 44 150 98 210 164"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M250 180c120-70 270-84 430-40 90 24 170 70 240 136"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M760 70c0-24-20-44-44-44h-52c-24 0-44 20-44 44v34c0 10-7 19-16 22-37 13-64 49-64 91v140c0 24 20 44 44 44h192c24 0 44-20 44-44V217c0-42-27-78-64-91-9-3-16-12-16-22V70Z"
+              stroke="currentColor"
+              strokeWidth="3"
+            />
+            <g opacity="0.7">
+              <circle cx="980" cy="90" r="5" fill="currentColor" />
+              <circle cx="1015" cy="130" r="3" fill="currentColor" />
+              <circle cx="955" cy="145" r="3" fill="currentColor" />
+              <circle cx="1048" cy="160" r="4" fill="currentColor" />
+              <circle cx="1000" cy="190" r="3" fill="currentColor" />
+            </g>
+          </svg>
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-paper/55 via-white/15 to-paper/55" />
+
+        <div className="relative">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ink/60">Sélection</p>
+          <h1 className="mt-3 text-4xl font-bold leading-none text-ink sm:text-5xl">Panier</h1>
+          <p className="mt-4 max-w-prose text-ink/70">
+            Votre accord du moment — ajustez les quantités avant de passer à la commande.
+          </p>
+        </div>
+      </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2">

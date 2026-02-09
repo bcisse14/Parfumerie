@@ -126,7 +126,57 @@ export function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-bold tracking-tight text-ink">Commande</h1>
+      <div className="relative mb-10 overflow-hidden rounded-3xl border border-ink/10 bg-white/70 p-8 backdrop-blur">
+        <div className="pointer-events-none absolute inset-0 text-ink/25">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1200 420"
+            className="h-full w-full"
+            preserveAspectRatio="xMidYMid slice"
+            fill="none"
+          >
+            <path
+              d="M185 310c170-130 390-152 590-64 95 42 176 103 245 182"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M250 185c126-86 290-112 470-74 108 23 208 78 300 165"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M520 64h160"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M704 52c0-20-16-36-36-36h-84c-20 0-36 16-36 36v30c0 8-5 15-13 18-31 11-53 41-53 76v138c0 20 16 36 36 36h240c20 0 36-16 36-36V176c0-35-22-65-53-76-8-3-13-10-13-18v-30Z"
+              stroke="currentColor"
+              strokeWidth="3"
+            />
+            <g opacity="0.7">
+              <circle cx="950" cy="92" r="5" fill="currentColor" />
+              <circle cx="990" cy="135" r="3" fill="currentColor" />
+              <circle cx="920" cy="150" r="3" fill="currentColor" />
+              <circle cx="1030" cy="165" r="4" fill="currentColor" />
+              <circle cx="975" cy="200" r="3" fill="currentColor" />
+            </g>
+          </svg>
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-paper/55 via-white/15 to-paper/55" />
+
+        <div className="relative">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ink/60">Finaliser</p>
+          <h1 className="mt-3 text-4xl font-bold leading-none text-ink sm:text-5xl">Commande</h1>
+          <p className="mt-4 max-w-prose text-ink/70">
+            Un dernier geste avant que votre fragrance prenne la route.
+          </p>
+        </div>
+      </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2">

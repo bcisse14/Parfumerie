@@ -47,22 +47,72 @@ export function OrderConfirmationPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="rounded-lg border border-ink/10 bg-white p-6">
-        <h1 className="text-2xl font-bold tracking-tight text-ink">Merci pour votre commande</h1>
-        <p className="mt-2 text-sm text-ink/60">
-          Référence: <span className="font-medium text-ink">{order.id}</span>
-        </p>
-        <p className="mt-1 text-sm text-ink/60">
-          Statut: <span className="font-medium text-ink">{order.status}</span>
-        </p>
-        {order.trackingNumber ? (
-          <p className="mt-1 text-sm text-ink/60">
-            Suivi: <span className="font-medium text-ink">{order.trackingNumber}</span>
-          </p>
-        ) : null}
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="relative mb-10 overflow-hidden rounded-3xl border border-ink/10 bg-white/70 p-8 backdrop-blur">
+        <div className="pointer-events-none absolute inset-0 text-ink/25">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1200 420"
+            className="h-full w-full"
+            preserveAspectRatio="xMidYMid slice"
+            fill="none"
+          >
+            <path
+              d="M210 300c160-110 360-120 540-20 80 44 150 98 210 164"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M250 190c120-70 270-84 430-40 90 24 170 70 240 136"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M740 70c0-24-20-44-44-44h-52c-24 0-44 20-44 44v34c0 10-7 19-16 22-37 13-64 49-64 91v140c0 24 20 44 44 44h192c24 0 44-20 44-44V217c0-42-27-78-64-91-9-3-16-12-16-22V70Z"
+              stroke="currentColor"
+              strokeWidth="3"
+            />
+            <g opacity="0.7">
+              <circle cx="990" cy="95" r="5" fill="currentColor" />
+              <circle cx="1030" cy="138" r="3" fill="currentColor" />
+              <circle cx="960" cy="152" r="3" fill="currentColor" />
+              <circle cx="1068" cy="168" r="4" fill="currentColor" />
+              <circle cx="1012" cy="202" r="3" fill="currentColor" />
+            </g>
+          </svg>
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-paper/55 via-white/15 to-paper/55" />
 
-        <div className="mt-6 border-t border-ink/10 pt-6">
+        <div className="relative">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ink/60">Confirmation</p>
+          <h1 className="mt-3 text-4xl font-bold leading-none text-ink sm:text-5xl">Commande validée</h1>
+          <p className="mt-4 max-w-prose text-ink/70">
+            Merci — votre sillage est en préparation.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3 text-sm text-ink/70">
+            <span>
+              Référence: <span className="font-semibold text-ink">{order.id}</span>
+            </span>
+            <span className="text-ink/30" aria-hidden="true">•</span>
+            <span>
+              Statut: <span className="font-semibold text-ink">{order.status}</span>
+            </span>
+            {order.trackingNumber ? (
+              <>
+                <span className="text-ink/30" aria-hidden="true">•</span>
+                <span>
+                  Suivi: <span className="font-semibold text-ink">{order.trackingNumber}</span>
+                </span>
+              </>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-3xl border border-ink/10 bg-white/70 p-6 backdrop-blur">
+        <div className="mt-0 border-t-0 pt-0">
           <h2 className="text-lg font-semibold text-ink">Livraison</h2>
           <p className="mt-2 text-sm text-ink/70">
             {order.customerName} — {order.customerEmail}
